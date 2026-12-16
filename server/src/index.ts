@@ -14,6 +14,7 @@ import { NodeScheduler } from './lib/scheduler.js';
 import { loadConfig } from './lib/config.js';
 import { applyDeclarativeConfigFromEnv } from './services/declarative-config.js';
 import { restoreDbBackupIfNeeded, startDbBackupPump } from './lib/db-backup.js';
+import { restoreGitHubDbBackupIfNeeded, startGitHubDbBackupPump } from './lib/github-db-backup.js';
 import { startBackupScheduler } from './services/backups.js';
 import { startRetentionSweep } from './services/request-retention.js';
 import { userCount } from './services/auth.js';
@@ -42,8 +43,10 @@ async function main() {
   const scheduler = new NodeScheduler();
 
   if (config.dbPath) {
+    await restoreGitHubDbBackupIfNeeded(config.dbPath);
     await restoreDbBackupIfNeeded(config.dbPath);
   } else {
+    await restoreGitHubDbBackupIfNeeded();
     await restoreDbBackupIfNeeded();
   }
   initDb(config.dbPath ?? undefined);
@@ -88,6 +91,7 @@ async function main() {
     startCooldownProbe(scheduler);
     startModelProbe(scheduler);
     startDbBackupPump(getDb(), scheduler, config.dbPath ?? undefined);
+    startGitHubDbBackupPump(getDb(), config.dbPath ?? undefined);
     startBackupScheduler(scheduler);
     startCustomModelSync(getDb(), scheduler);
     startBuiltinModelDiscovery(getDb(), scheduler);
