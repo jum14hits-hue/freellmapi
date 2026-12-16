@@ -24,6 +24,7 @@ import { freeTierRouter } from './routes/free-tier.js';
 import { settingsRouter } from './routes/settings.js';
 import { premiumRouter } from './routes/premium.js';
 import { backupsRouter } from './routes/backups.js';
+import { remoteBackupRouter } from './routes/remote-backup.js';
 import { cacheRouter } from './routes/cache.js';
 import { compressionRouter } from './routes/compression.js';
 import { authRouter } from './routes/auth.js';
@@ -339,6 +340,8 @@ export function createApp(config?: Config) {
   // encrypted provider keys and every routing setting, so the unified /v1 key
   // must not open this surface.
   app.use('/api/backups', requireAuth, backupsRouter);
+  // Off-host encrypted backup bridge; protected by its own high-entropy secret.
+  app.use('/api/remote-backup', remoteBackupRouter);
   app.use('/api/cache', requireAuth, cacheRouter);
   app.use('/api/compression', requireAuth, compressionRouter);
   app.use('/api/update', requireAuth, updateRouter);
