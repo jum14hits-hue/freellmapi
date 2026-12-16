@@ -37,7 +37,7 @@ async function github(pathname: string, init: RequestInit = {}): Promise<Respons
   const cfg = config();
   if (!cfg) throw new Error('GitHub backup is not configured');
   const headers = new Headers(init.headers);
-  headers.set('Accept', 'application/vnd.github+json');
+  if (!headers.has('Accept')) headers.set('Accept', 'application/vnd.github+json');
   headers.set('Authorization', `Bearer ${cfg.token}`);
   headers.set('X-GitHub-Api-Version', '2022-11-28');
   headers.set('User-Agent', 'FreeLLMAPI-Encrypted-Backup');
