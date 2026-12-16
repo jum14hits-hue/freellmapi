@@ -73,6 +73,16 @@ function decryptBackup(payload: Buffer): Buffer {
   return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
 }
 
+
+/** Encrypt a complete SQLite snapshot for off-host storage. */
+export function encryptRemoteDbBackup(plainDatabase: Buffer): Buffer {
+  return encryptBackup(gzipSync(plainDatabase));
+}
+
+/** Authenticate, decrypt and decompress a remote SQLite snapshot. */
+export function decryptRemoteDbBackup(payload: Buffer): Buffer {
+  return gunzipSync(decryptBackup(payload));
+}
 /**
  * Split a Hugging Face `/resolve/` download URL into the pieces the commit API
  * needs, or null for anything else.
