@@ -6,7 +6,7 @@ import type { Db } from '../db/types.js';
 import { getDefaultDbPath } from '../db/index.js';
 
 const API = 'https://api.github.com';
-const MAGIC = Buffer.from('FAPIGHA1\\0');
+const MAGIC = Buffer.from('FAPIGHA1\0');
 const DEFAULT_INTERVAL_MS = 60 * 60 * 1000;
 const DEFAULT_RETENTION = 30;
 const TIMEOUT_MS = 45_000;
@@ -16,7 +16,7 @@ type GitHubFile = { name: string; path: string; sha: string; type: string };
 function config() {
   const repo = (process.env.FREEAPI_GITHUB_BACKUP_REPO ?? '').trim();
   if (!repo) return null;
-  if (!/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(repo)) {
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
     throw new Error('FREEAPI_GITHUB_BACKUP_REPO must be owner/repository');
   }
   const token = (process.env.FREEAPI_GITHUB_BACKUP_TOKEN ?? '').trim();
@@ -82,7 +82,7 @@ async function listSnapshots(): Promise<GitHubFile[]> {
   if (!Array.isArray(data)) return [];
   return data.filter((item: any) =>
     item && item.type === 'file' && typeof item.path === 'string' &&
-    /^backups\\/freeapi-.*\\.fapi$/.test(item.path) &&
+    /^backups\/freeapi-.*\.fapi$/.test(item.path) &&
     typeof item.sha === 'string'
   ) as GitHubFile[];
 }
@@ -152,7 +152,7 @@ export async function restoreGitHubDbBackupIfNeeded(dbPath = getDefaultDbPath())
   const latest = [...files].sort((a, b) => b.name.localeCompare(a.name))[0];
   const encrypted = await downloadSnapshot(latest);
   const plain = gunzipSync(decrypt(encrypted, cfg.key));
-  if (plain.length < 16 || plain.subarray(0, 16).toString('binary') !== 'SQLite format 3\\0') {
+  if (plain.length < 16 || plain.subarray(0, 16).toString('binary') !== 'SQLite format 3\0') {
     throw new Error('GitHub backup did not contain a valid SQLite database');
   }
 
@@ -175,11 +175,11 @@ export async function backupGitHubDbNow(db: Db, dbPath = getDefaultDbPath()): Pr
   }
 
   const plain = fs.readFileSync(dbPath);
-  if (plain.length < 16 || plain.subarray(0, 16).toString('binary') !== 'SQLite format 3\\0') {
+  if (plain.length < 16 || plain.subarray(0, 16).toString('binary') !== 'SQLite format 3\0') {
     throw new Error('Refusing to upload: local file is not a valid SQLite database');
   }
 
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\\.\\d{3}Z$/, 'Z');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
   const filename = `freeapi-${stamp}-${crypto.randomBytes(3).toString('hex')}.fapi`;
   const payload = encrypt(gzipSync(plain), cfg.key);
   await uploadSnapshot(filename, payload);
